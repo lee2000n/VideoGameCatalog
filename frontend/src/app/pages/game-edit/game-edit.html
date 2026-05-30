@@ -1,0 +1,57 @@
+<div class="card shadow-sm">
+  <div class="card-header bg-white">
+    <h1 class="h4 mb-0">Edit Video Game</h1>
+    <small class="text-muted">Update the selected catalogue entry.</small>
+  </div>
+
+  <div class="card-body">
+    <div *ngIf="isLoading" class="alert alert-info">Loading game...</div>
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+    <form *ngIf="!isLoading" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input id="title" type="text" class="form-control" formControlName="title">
+        <div *ngIf="form.controls.title.touched && form.controls.title.invalid" class="text-danger small">
+          Title is required and must be 120 characters or less.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="genre" class="form-label">Genre</label>
+        <input id="genre" type="text" class="form-control" formControlName="genre">
+        <div *ngIf="form.controls.genre.touched && form.controls.genre.invalid" class="text-danger small">
+          Genre is required and must be 80 characters or less.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="publisher" class="form-label">Publisher</label>
+        <input id="publisher" type="text" class="form-control" formControlName="publisher">
+        <div *ngIf="form.controls.publisher.touched && form.controls.publisher.invalid" class="text-danger small">
+          Publisher is required and must be 120 characters or less.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="releaseYear" class="form-label">Release Year</label>
+        <input id="releaseYear" type="number" class="form-control" formControlName="releaseYear">
+        <div *ngIf="form.controls.releaseYear.touched && form.controls.releaseYear.invalid" class="text-danger small">
+          Release year must be between 1970 and 2100.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea id="description" rows="4" class="form-control" formControlName="description"></textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : 'Save' }}
+        </button>
+        <a routerLink="/" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
