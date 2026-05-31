@@ -29,4 +29,18 @@ export class GameListComponent implements OnInit {
       }
     });
   }
+  delete(id: number): void {
+  if (!confirm('Are you sure you want to delete this video game?')) {
+    return;
+  }
+
+  this.videoGameService.delete(id).subscribe({
+    next: () => {
+      this.games = this.games.filter(game => game.id !== id);
+    },
+    error: () => {
+      this.errorMessage = 'Unable to delete video game.';
+    }
+  });
+}
 }

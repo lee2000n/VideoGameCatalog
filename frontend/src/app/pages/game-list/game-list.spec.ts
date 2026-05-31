@@ -20,9 +20,10 @@ describe('GameListComponent', () => {
     }
   ];
 
-  const videoGameServiceMock = {
-    getAll: jasmine.createSpy('getAll')
-  };
+const videoGameServiceMock = {
+  getAll: jasmine.createSpy('getAll'),
+  delete: jasmine.createSpy('delete')
+};
 
   beforeEach(async () => {
     videoGameServiceMock.getAll.calls.reset();
@@ -73,4 +74,36 @@ describe('GameListComponent', () => {
     expect(component.isLoading).toBeFalse();
     expect(component.errorMessage).toBe('Unable to load video games. Please make sure the API is running.');
   });
+  it('should delete video game from list', () => {
+
+  spyOn(window, 'confirm').and.returnValue(true);
+
+videoGameServiceMock.delete.and.returnValue(of(void 0));
+
+  component.games = [
+    {
+      id: 1,
+      title: 'Elden Ring',
+      genre: 'RPG',
+      publisher: 'Bandai Namco',
+      releaseYear: 2022,
+      description: ''
+    }
+  ];
+
+  component.delete(1);
+
+  expect(videoGameServiceMock.delete).toHaveBeenCalledWith(1);
+  expect(component.games.length).toBe(0);
+});
+it('should not delete when user cancels', () => {
+
+  spyOn(window, 'confirm').and.returnValue(false);
+
+  videoGameServiceMock.delete.calls.reset();
+
+  component.delete(1);
+
+  expect(videoGameServiceMock.delete).not.toHaveBeenCalled();
+});
 });
