@@ -7,4 +7,5 @@ export interface VideoGame {
   description?: string | null;
 }
 
+export type CreateVideoGame = Omit<VideoGame, 'id'>;
 export type UpdateVideoGame = Omit<VideoGame, 'id'>;

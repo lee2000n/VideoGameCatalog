@@ -97,7 +97,72 @@ public class VideoGameServiceTests
 
         Assert.Null(result);
     }
+    [Fact]
+    public async Task CreateAsync_CreatesGame()
+    {
+        await using var context = CreateContext();
+        var service = new VideoGameService(context);
 
+        var createDto = new CreateVideoGameDto
+        {
+            Title = "The Legend of Zelda",
+            Genre = "Adventure",
+            Publisher = "Nintendo",
+            ReleaseYear = 2023,
+            Description = "Created from unit test"
+        };
+
+        var result = await service.CreateAsync(createDto);
+
+        Assert.NotNull(result);
+        Assert.True(result.Id > 0);
+        Assert.Equal("The Legend of Zelda", result.Title);
+        Assert.Equal("Adventure", result.Genre);
+        Assert.Equal("Nintendo", result.Publisher);
+        Assert.Equal(2023, result.ReleaseYear);
+
+        var savedGame = await context.VideoGames.FirstOrDefaultAsync(game => game.Id == result.Id);
+        Assert.NotNull(savedGame);
+        Assert.Equal("The Legend of Zelda", savedGame.Title);
+    }
+    [Fact]
+    public async Task DeleteAsync_WhenGameExists_DeletesGame()
+    {
+        await using var context = CreateContext();
+
+        context.VideoGames.Add(new VideoGame
+        {
+            Id = 1,
+            Title = "Delete Me",
+            Genre = "Action",
+            Publisher = "Test",
+            ReleaseYear = 2024
+        });
+
+        await context.SaveChangesAsync();
+
+        var service = new VideoGameService(context);
+
+        var result = await service.DeleteAsync(1);
+
+        Assert.True(result);
+
+        var deletedGame = await context.VideoGames.FindAsync(1);
+
+        Assert.Null(deletedGame);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenGameDoesNotExist_ReturnsFalse()
+    {
+        await using var context = CreateContext();
+
+        var service = new VideoGameService(context);
+
+        var result = await service.DeleteAsync(999);
+
+        Assert.False(result);
+    }
     private static AppDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()

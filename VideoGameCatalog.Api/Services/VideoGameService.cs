@@ -31,6 +31,23 @@ public class VideoGameService : IVideoGameService
 
         return game is null ? null : ToDto(game);
     }
+	
+	public async Task<VideoGameDto> CreateAsync(CreateVideoGameDto dto)
+{
+    var game = new VideoGame
+    {
+        Title = dto.Title.Trim(),
+        Genre = dto.Genre.Trim(),
+        Publisher = dto.Publisher.Trim(),
+        ReleaseYear = dto.ReleaseYear,
+        Description = dto.Description?.Trim()
+    };
+
+    _context.VideoGames.Add(game);
+    await _context.SaveChangesAsync();
+
+    return ToDto(game);
+}
 
     public async Task<VideoGameDto?> UpdateAsync(int id, UpdateVideoGameDto dto)
     {
@@ -50,7 +67,20 @@ public class VideoGameService : IVideoGameService
 
         return ToDto(game);
     }
+    public async Task<bool> DeleteAsync(int id)
+{
+    var game = await _context.VideoGames.FindAsync(id);
 
+    if (game is null)
+    {
+        return false;
+    }
+
+    _context.VideoGames.Remove(game);
+    await _context.SaveChangesAsync();
+
+    return true;
+}
     private static VideoGameDto ToDto(VideoGame game)
     {
         return new VideoGameDto(
